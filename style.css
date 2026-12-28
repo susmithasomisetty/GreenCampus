@@ -1,1 +1,187 @@
 
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f7f1;
+  color: #243b2a;
+  line-height: 1.6;
+}
+
+header {
+  background: #14532d;
+  color: white;
+  text-align: center;
+  padding: 25px 15px;
+}
+
+header h1 {
+  font-size: 32px;
+}
+
+nav {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+button {
+  background: #228b45;
+  color: white;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #166534;
+}
+
+main {
+  width: 90%;
+  max-width: 1000px;
+  margin: 30px auto;
+}
+
+.panel, .hero, .stat {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+  box-shadow: 0 3px 12px #00000012;
+}
+
+.hero {
+  text-align: center;
+  padding: 45px 20px;
+  background: #dcfce7;
+}
+
+.hero h2 {
+  font-size: 30px;
+  color: #14532d;
+  margin-bottom: 10px;
+}
+
+.hero button {
+  margin-top: 18px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+}
+
+.stat {
+  text-align: center;
+  border-bottom: 4px solid #22a052;
+}
+
+.stat h3 {
+  font-size: 30px;
+  color: #15803d;
+}
+
+h2 {
+  margin-bottom: 15px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-top: 15px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #b7c9ba;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.auth-tabs, .filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.filters input, .filters select {
+  flex: 1;
+  min-width: 140px;
+}
+
+.issue-card {
+  background: #f6faf6;
+  border-left: 5px solid #228b45;
+  border-radius: 8px;
+  padding: 17px;
+  margin: 15px 0;
+}
+
+.issue-card h3 {
+  color: #14532d;
+}
+
+.status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 15px;
+  background: #e5e7eb;
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+.tip {
+  background: #e8f7ec;
+  padding: 16px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+#authMessage, #reportMessage {
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  background: #14532d;
+  color: white;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  header h1 {
+    font-size: 25px;
+  }
+
+  main {
+    width: 94%;
+  }
+
+  .panel {
+    padding: 17px;
+  }
+}
+
