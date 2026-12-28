@@ -1,88 +1,205 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Green Campus</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Campus - Sustainability Management</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>🌿 Green Campus</h1>
-    <div id="userBar" hidden>
-      <span id="who"></span>
-      <button id="logout" class="ghost">🚪 Log out</button>
+
+<header class="header">
+    <div class="logo">
+        🌱 Green Campus
+        <small>Smart Campus Sustainability Management System</small>
     </div>
-  </header>
 
-  <section id="auth" class="panel narrow">
-    <h2 id="authTitle">Log in</h2>
-    <form id="authForm">
-      <input id="name" placeholder="Full name" hidden>
-      <input id="email" type="email" placeholder="Email" required>
-      <input id="password" type="password" placeholder="Password (6+ characters)" minlength="6" required>
-      <button id="authBtn">Log in</button>
-    </form>
-    <p id="authMsg" role="alert"></p>
-    <button id="toggleAuth" class="link">New student? Register</button>
-    <p class="hint">Demo admin: admin@campus.edu / admin123</p>
-  </section>
-
-  <main id="app" hidden>
-    <nav>
-      <button data-tab="dashboard">📊 Dashboard</button>
-      <button data-tab="report">📝 Report issue</button>
-      <button data-tab="issues">📋 Issues</button>
-      <button data-tab="tips">💡 Suggestions</button>
+    <nav id="navigation" class="hidden">
+        <button onclick="showPage('dashboard')">Home</button>
+        <button onclick="showPage('report')">Report Issue</button>
+        <button onclick="showPage('issues')">View Issues</button>
+        <button onclick="showPage('tips')">Green Tips</button>
+        <button onclick="logout()">Logout</button>
     </nav>
+</header>
 
-    <section id="dashboard" class="tab">
-      <div id="stats" class="stats"></div>
-      <div class="panel">
-        <h2>📈 Issues by category</h2>
-        <div id="chart"></div>
-      </div>
+<main class="container">
+
+    <!-- LOGIN AND REGISTER -->
+    <section id="loginPage" class="auth-page">
+        <h1>Welcome to Green Campus 🌱</h1>
+        <p>Join us in making our campus sustainable.</p>
+
+        <div class="auth-buttons">
+            <button onclick="showAuth('login')">Login</button>
+            <button onclick="showAuth('register')">Register</button>
+        </div>
+
+        <div class="auth-box">
+            <h2 id="authTitle">Login to Your Account</h2>
+
+            <form id="authForm">
+                <input
+                    type="text"
+                    id="fullName"
+                    placeholder="Full Name"
+                    class="hidden"
+                >
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Email address"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Password"
+                    minlength="6"
+                    required
+                >
+
+                <button type="submit" id="authSubmit">Login</button>
+            </form>
+
+            <p id="authMessage" class="message"></p>
+        </div>
     </section>
 
-    <section id="report" class="tab panel narrow">
-      <h2>📣 Report an issue</h2>
-      <form id="issueForm">
-        <input id="title" placeholder="Short title, e.g. Tap leaking" required>
-        <select id="category" required></select>
-        <input id="location" placeholder="Location, e.g. Block A, 2nd floor" required>
-        <textarea id="desc" rows="4" placeholder="What did you see?" required></textarea>
-        <button>Submit report</button>
-      </form>
+    <!-- DASHBOARD -->
+    <section id="dashboardPage" class="page hidden">
+        <h1>Welcome to Green Campus 🌿</h1>
+        <p>Let's make our campus clean, green and sustainable.</p>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total Issues</h3>
+                <h2 id="totalIssues">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Pending Issues</h3>
+                <h2 id="pendingIssues">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Resolved Issues</h3>
+                <h2 id="resolvedIssues">0</h2>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Welcome to Your Digital Dashboard</h2>
+            <p>Help us create a cleaner and greener campus.</p>
+            <button onclick="showPage('report')">Report New Issue</button>
+        </div>
     </section>
 
-    <section id="issues" class="tab">
-      <div class="filters">
-        <input id="search" placeholder="Search title or location">
-        <select id="fCategory"></select>
-        <select id="fStatus"></select>
-      </div>
-      <div id="list"></div>
+    <!-- REPORT ISSUE -->
+    <section id="reportPage" class="page hidden">
+        <div class="panel">
+            <h1>Report a Campus Issue</h1>
+
+            <form id="issueForm">
+                <label>Issue Category</label>
+                <select id="category" required>
+                    <option value="">Select Category</option>
+                    <option>Water Wastage</option>
+                    <option>Electricity Wastage</option>
+                    <option>Waste Disposal</option>
+                    <option>Green Space Maintenance</option>
+                </select>
+
+                <label>Campus Location</label>
+                <input
+                    type="text"
+                    id="location"
+                    placeholder="Enter campus location"
+                    required
+                >
+
+                <label>Issue Description</label>
+                <textarea
+                    id="description"
+                    placeholder="Describe the problem..."
+                    required
+                ></textarea>
+
+                <button type="submit">Submit Report</button>
+            </form>
+
+            <p id="reportMessage" class="message"></p>
+        </div>
     </section>
 
-    <section id="tips" class="tab">
-      <div class="panel water"><h2>💧 Save water</h2><ul>
-        <li>Report dripping taps and overflowing tanks the same day.</li>
-        <li>Fit aerators on taps and use drip irrigation for lawns.</li>
-        <li>Harvest rainwater from rooftops.</li>
-      </ul></div>
-      <div class="panel power"><h2>⚡ Save electricity</h2><ul>
-        <li>Switch off fans, lights and projectors after class.</li>
-        <li>Replace old bulbs with LEDs.</li>
-        <li>Shut down lab computers at the end of the day.</li>
-      </ul></div>
-      <div class="panel waste"><h2>♻️ Cut pollution and waste</h2><ul>
-        <li>Separate wet, dry and e-waste.</li>
-        <li>Carry a reusable bottle.</li>
-        <li>Walk, cycle or share rides to campus.</li>
-      </ul></div>
-    </section>
-  </main>
+    <!-- VIEW ISSUES -->
+    <section id="issuesPage" class="page hidden">
+        <div class="panel">
+            <h1>Reported Issues</h1>
 
-  <script src="app.js"></script>
+            <div class="filters">
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option>Water Wastage</option>
+                    <option>Electricity Wastage</option>
+                    <option>Waste Disposal</option>
+                    <option>Green Space Maintenance</option>
+                </select>
+
+                <select id="statusFilter">
+                    <option value="">All Statuses</option>
+                    <option>Pending</option>
+                    <option>Resolved</option>
+                </select>
+
+                <input
+                    type="text"
+                    id="searchLocation"
+                    placeholder="Search location"
+                >
+            </div>
+
+            <div id="issueList"></div>
+        </div>
+    </section>
+
+    <!-- GREEN TIPS -->
+    <section id="tipsPage" class="page hidden">
+        <h1>🌱 Green Tips</h1>
+        <p>Small actions make a big difference.</p>
+
+        <div class="tips-grid">
+            <div class="tip-card">
+                <h2>💧 Save Water</h2>
+                <p>Close taps properly and report water leakage.</p>
+            </div>
+
+            <div class="tip-card">
+                <h2>💡 Save Electricity</h2>
+                <p>Switch off lights and fans when not in use.</p>
+            </div>
+
+            <div class="tip-card">
+                <h2>♻️ Waste Management</h2>
+                <p>Separate recyclable and non-recyclable waste.</p>
+            </div>
+
+            <div class="tip-card">
+                <h2>🌳 Protect Green Spaces</h2>
+                <p>Keep gardens clean and protect campus plants.</p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>Green Campus | Team T18 | SustainTech Sprint 2K26</p>
+    <p>Supporting a sustainable future through responsible campus actions.</p>
+</footer>
+
+<script src="app.js"></script>
 </body>
 </html>
