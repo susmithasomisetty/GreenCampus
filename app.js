@@ -1,405 +1,235 @@
-"use strict";
 
-/* =====================================
-   GREEN CAMPUS APPLICATION
-===================================== */
+let users = JSON.parse(localStorage.getItem("gc_users") || "[]");
+let issues = JSON.parse(localStorage.getItem("gc_issues") || "[]");
+let currentUser = JSON.parse(sessionStorage.getItem("gc_user") || "null");
+let isRegister = false;
 
-const USERS_KEY = "greenCampusUsers";
-const ISSUES_KEY = "greenCampusIssues";
-const SESSION_KEY = "greenCampusCurrentUser";
+const $ = id => document.getElementById(id);
 
-let users = readStorage(USERS_KEY);
-let issues = readStorage(ISSUES_KEY);
-let currentUser = sessionStorage.getItem(SESSION_KEY) || "";
-let authMode = "login";
-
-
-/* SAFE STORAGE */
-
-function readStorage(key) {
-    try {
-        const data = JSON.parse(localStorage.getItem(key) || "[]");
-        return Array.isArray(data) ? data : [];
-    } catch {
-        return [];
-    }
+function saveData() {
+  localStorage.setItem("gc_users", JSON.stringify(users));
+  localStorage.setItem("gc_issues", JSON.stringify(issues));
 }
 
-function saveStorage() {
-    localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    localStorage.setItem(ISSUES_KEY, JSON.stringify(issues));
+function setAuthMode(register) {
+  isRegister = register;
+  $("authTitle").textContent = register ? "Create Account" : "Welcome Back";
+  $("authButton").textContent = register ? "Register" : "Login";
+  $("nameField").classList.toggle("hidden", !register);
+  $("roleField").classList.toggle("hidden", !register);
+  $("switchText").innerHTML = register
+    ? 'Already have an account? <a href="#" id="switchAuth">Login</a>'
+    : 'Don\'t have an account? <a href="#" id="switchAuth">Register</a>';
+  $("authMessage").textContent = "";
 }
 
-
-/* PAGE NAVIGATION */
-
-const pageNames = [
-    "loginPage",
-    "dashboardPage",
-    "reportPage",
-    "issuesPage",
-    "tipsPage"
-];
-
-function hideAllPages() {
-    pageNames.forEach(id => {
-        document.getElementById(id).classList.add("hidden");
-    });
-}
-
-function navigate(page) {
-
-    if (!currentUser || !users.some(u => u.email === currentUser)) {
-        logout();
-        return;
-    }
-
-    hideAllPages();
-
-    const selectedPage = document.getElementById(page + "Page");
-
-    if (!selectedPage) {
-        return;
-    }
-
-    selectedPage.classList.remove("hidden");
-
-    if (page === "dashboard") {
-        updateDashboard();
-    }
-
-    if (page === "issues") {
-        displayIssues();
-    }
-
-    if (page === "report") {
-        document.getElementById("reportMessage").textContent = "";
-    }
-}
-
-
-/* LOGIN AND REGISTER */
-
-function switchAuth(mode) {
-
-    authMode = mode;
-
-    document.getElementById("authHeading").textContent =
-        mode === "login"
-            ? "Login to Your Account"
-            : "Create Your Account";
-
-    document.getElementById("authButton").textContent =
-        mode === "login" ? "Login" : "Register";
-
-    const nameGroup = document.getElementById("nameGroup");
-    const nameInput = document.getElementById("fullName");
-
-    nameGroup.classList.toggle("hidden", mode === "login");
-    nameInput.required = mode === "register";
-
-    document.getElementById("authMessage").textContent = "";
-}
-
-document.getElementById("authForm").addEventListener("submit", function(event) {
-
+document.addEventListener("click", event => {
+  if (event.target.id === "switchAuth") {
     event.preventDefault();
-
-    const name = document.getElementById("fullName").value.trim();
-    const email = document.getElementById("email").value.trim().toLowerCase();
-    const password = document.getElementById("password").value;
-    const message = document.getElementById("authMessage");
-
-    if (password.length < 6) {
-        message.textContent = "Password must have at least 6 characters.";
-        return;
-    }
-
-    if (authMode === "register") {
-
-        if (!name) {
-            message.textContent = "Please enter your full name.";
-            return;
-        }
-
-        if (users.some(user => user.email === email)) {
-            message.textContent = "Email already registered. Please login.";
-            return;
-        }
-
-        // Demo-only registration.
-        // Real applications must use a secure backend.
-        users.push({
-            name: name,
-            email: email,
-            password: password
-        });
-
-        saveStorage();
-
-        this.reset();
-        switchAuth("login");
-
-        document.getElementById("email").value = email;
-
-        message.textContent =
-            "Registration successful! Please login.";
-
-        return;
-    }
-
-    const user = users.find(u =>
-        u.email === email && u.password === password
-    );
-
-    if (!user) {
-        message.textContent =
-            "Invalid email or password. Please register first.";
-        return;
-    }
-
-    currentUser = user.email;
-    sessionStorage.setItem(SESSION_KEY, currentUser);
-
-    this.reset();
-
-    document.getElementById("navigation").classList.remove("hidden");
-
-    navigate("dashboard");
+    setAuthMode(!isRegister);
+  }
 });
 
-
-/* DASHBOARD */
-
-function updateDashboard() {
-
-    const total = issues.length;
-
-    const pending = issues.filter(
-        issue => issue.status === "Pending"
-    ).length;
-
-    const resolved = issues.filter(
-        issue => issue.status === "Resolved"
-    ).length;
-
-    document.getElementById("totalIssues").textContent = total;
-    document.getElementById("pendingIssues").textContent = pending;
-    document.getElementById("resolvedIssues").textContent = resolved;
+function showAuth() {
+  $("authSection").classList.remove("hidden");
+  $("appSection").classList.add("hidden");
 }
 
+function showApp() {
+  $("authSection").classList.add("hidden");
+  $("appSection").classList.remove("hidden");
+  $("welcomeUser").textContent =
+    `Welcome, ${currentUser.name} (${currentUser.role})`;
+  showPage("dashboard");
+}
 
-/* SUBMIT REPORT FORM */
+$("authForm").addEventListener("submit", event => {
+  event.preventDefault();
 
-document.getElementById("issueForm").addEventListener("submit", function(event) {
+  const email = $("email").value.trim().toLowerCase();
+  const password = $("password").value;
+  const name = $("name").value.trim();
 
-    event.preventDefault();
-
-    if (!currentUser) {
-        alert("Please login before submitting a report.");
-        return;
+  if (isRegister) {
+    if (!name) {
+      $("authMessage").textContent = "Please enter your name.";
+      return;
     }
 
-    const user = users.find(u => u.email === currentUser);
-
-    const category = document.getElementById("category").value;
-    const location = document.getElementById("location").value.trim();
-    const description = document.getElementById("description").value.trim();
-
-    if (!category || !location || !description) {
-        document.getElementById("reportMessage").textContent =
-            "Please fill in all required fields.";
-        return;
+    if (users.some(user => user.email === email)) {
+      $("authMessage").textContent = "Email already registered.";
+      return;
     }
 
-    const newIssue = {
-        id: Date.now(),
-        name: user ? user.name : "Student",
-        email: currentUser,
-        category: category,
-        location: location,
-        description: description,
-        status: "Pending",
-        date: new Date().toLocaleDateString()
-    };
+    users.push({
+      name,
+      email,
+      password,
+      role: $("role").value
+    });
 
-    issues.push(newIssue);
-    saveStorage();
+    saveData();
+    $("authForm").reset();
+    setAuthMode(false);
+    $("authMessage").textContent = "Registration successful. Please log in.";
+    return;
+  }
 
-    this.reset();
+  const user = users.find(
+    item => item.email === email && item.password === password
+  );
 
-    document.getElementById("reportMessage").textContent =
-        "Success! Your issue has been submitted.";
+  if (!user) {
+    $("authMessage").textContent = "Invalid email or password.";
+    return;
+  }
 
-    updateDashboard();
+  currentUser = {
+    name: user.name,
+    email: user.email,
+    role: user.role
+  };
+
+  sessionStorage.setItem("gc_user", JSON.stringify(currentUser));
+  showApp();
 });
-
-
-/* DISPLAY ISSUES */
-
-function displayIssues() {
-
-    const category = document.getElementById("categoryFilter").value;
-    const status = document.getElementById("statusFilter").value;
-    const search = document.getElementById("searchLocation")
-        .value.trim().toLowerCase();
-
-    const issueList = document.getElementById("issueList");
-
-    const filtered = issues.filter(issue => {
-
-        const matchesCategory =
-            !category || issue.category === category;
-
-        const matchesStatus =
-            !status || issue.status === status;
-
-        const matchesLocation =
-            !search || issue.location.toLowerCase().includes(search);
-
-        return matchesCategory && matchesStatus && matchesLocation;
-    });
-
-    issueList.innerHTML = "";
-
-    if (filtered.length === 0) {
-        issueList.textContent = "No matching issues found.";
-        return;
-    }
-
-    filtered.forEach(issue => {
-
-        const card = document.createElement("div");
-        card.className = "issue-card";
-
-        const heading = document.createElement("h3");
-        heading.textContent = issue.category;
-
-        const reporter = document.createElement("p");
-        reporter.textContent = "Reported By: " + issue.name;
-
-        const location = document.createElement("p");
-        location.textContent = "Location: " + issue.location;
-
-        const description = document.createElement("p");
-        description.textContent = "Description: " + issue.description;
-
-        const date = document.createElement("p");
-        date.textContent = "Date: " + issue.date;
-
-        const statusText = document.createElement("p");
-        statusText.textContent = "Status: " + issue.status;
-        statusText.className =
-            issue.status === "Resolved" ? "resolved" : "pending";
-
-        card.append(
-            heading,
-            reporter,
-            location,
-            description,
-            date,
-            statusText
-        );
-
-        // Only the person who reported the issue
-        // can mark their own issue resolved in this demo.
-        if (
-            issue.status === "Pending" &&
-            issue.email === currentUser
-        ) {
-            const resolveButton = document.createElement("button");
-
-            resolveButton.textContent = "Mark as Resolved";
-
-            resolveButton.addEventListener("click", () => {
-                resolveIssue(issue.id);
-            });
-
-            card.appendChild(resolveButton);
-        }
-
-        issueList.appendChild(card);
-    });
-}
-
-
-/* SEARCH AND FILTERS */
-
-document.getElementById("categoryFilter")
-    .addEventListener("change", displayIssues);
-
-document.getElementById("statusFilter")
-    .addEventListener("change", displayIssues);
-
-document.getElementById("searchLocation")
-    .addEventListener("input", displayIssues);
-
-
-/* RESOLVE ISSUE */
-
-function resolveIssue(id) {
-
-    const issue = issues.find(item => item.id === id);
-
-    if (!issue || issue.email !== currentUser) {
-        return;
-    }
-
-    issue.status = "Resolved";
-
-    saveStorage();
-
-    displayIssues();
-    updateDashboard();
-}
-
-
-/* LOGOUT */
 
 function logout() {
-
-    sessionStorage.removeItem(SESSION_KEY);
-
-    currentUser = "";
-
-    document.getElementById("navigation").classList.add("hidden");
-
-    hideAllPages();
-
-    document.getElementById("loginPage").classList.remove("hidden");
-
-    document.getElementById("authForm").reset();
-
-    switchAuth("login");
+  currentUser = null;
+  sessionStorage.removeItem("gc_user");
+  showAuth();
 }
 
+function showPage(pageId) {
+  document.querySelectorAll(".page").forEach(page =>
+    page.classList.add("hidden")
+  );
 
-/* INITIAL WEBSITE LOAD */
+  $(pageId).classList.remove("hidden");
 
-function initializeApp() {
-
-    hideAllPages();
-
-    const validUser = users.some(user => user.email === currentUser);
-
-    if (currentUser && validUser) {
-
-        document.getElementById("navigation").classList.remove("hidden");
-
-        navigate("dashboard");
-
-    } else {
-
-        currentUser = "";
-
-        sessionStorage.removeItem(SESSION_KEY);
-
-        document.getElementById("navigation").classList.add("hidden");
-
-        document.getElementById("loginPage").classList.remove("hidden");
-
-        switchAuth("login");
-    }
+  if (pageId === "dashboard") renderDashboard();
+  if (pageId === "issues") renderIssues();
 }
 
-initializeApp();
+$("issueForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  issues.unshift({
+    id: Date.now(),
+    title: $("issueTitle").value.trim(),
+    category: $("category").value,
+    location: $("location").value.trim(),
+    description: $("description").value.trim(),
+    reporter: currentUser.email,
+    reporterName: currentUser.name,
+    status: "Pending",
+    date: new Date().toLocaleString()
+  });
+
+  saveData();
+  $("issueForm").reset();
+  $("reportMessage").textContent = "Report submitted successfully!";
+  renderDashboard();
+});
+
+function renderDashboard() {
+  $("totalCount").textContent = issues.length;
+  $("pendingCount").textContent =
+    issues.filter(i => i.status === "Pending").length;
+  $("progressCount").textContent =
+    issues.filter(i => i.status === "In Progress").length;
+  $("resolvedCount").textContent =
+    issues.filter(i => i.status === "Resolved").length;
+
+  const categories = [
+    "Water Leakage", "Electricity Wastage",
+    "Waste Management", "Green Space Maintenance",
+    "Other Environmental Issue"
+  ];
+
+  $("categoryStats").innerHTML = categories.map(category => {
+    const count = issues.filter(i => i.category === category).length;
+    const percent = issues.length ? count / issues.length * 100 : 0;
+    return `<p><strong>${category}</strong> — ${count}
+      <div class="bar"><span style="width:${percent}%"></span></div>
+    </p>`;
+  }).join("");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function renderIssues() {
+  const search = $("searchInput").value.toLowerCase();
+  const category = $("filterCategory").value;
+  const status = $("filterStatus").value;
+
+  const visible = issues.filter(issue => {
+    const matchesSearch =
+      issue.title.toLowerCase().includes(search) ||
+      issue.location.toLowerCase().includes(search);
+
+    const matchesCategory = !category || issue.category === category;
+    const matchesStatus = !status || issue.status === status;
+    const matchesUser =
+      currentUser.role === "admin" || issue.reporter === currentUser.email;
+
+    return matchesSearch && matchesCategory && matchesStatus && matchesUser;
+  });
+
+  if (!visible.length) {
+    $("issueList").innerHTML = "<p>No matching reports found.</p>";
+    return;
+  }
+
+  $("issueList").innerHTML = visible.map(issue => `
+    <div class="issue-card">
+      <h3>${escapeHTML(issue.title)}</h3>
+      <p><strong>Category:</strong> ${escapeHTML(issue.category)}</p>
+      <p><strong>Location:</strong> ${escapeHTML(issue.location)}</p>
+      <p><strong>Description:</strong> ${escapeHTML(issue.description)}</p>
+      <p><strong>Reported by:</strong> ${escapeHTML(issue.reporterName)}</p>
+      <p><strong>Date:</strong> ${escapeHTML(issue.date)}</p>
+      <span class="status ${issue.status.replace(" ", "-")}">${issue.status}</span>
+      ${currentUser.role === "admin" ? `
+        <div class="admin-controls">
+          <select id="status-${issue.id}">
+            ${["Pending", "In Progress", "Resolved"].map(s =>
+              `<option ${issue.status === s ? "selected" : ""}>${s}</option>`
+            ).join("")}
+          </select>
+          <button onclick="updateStatus(${issue.id})">Update Status</button>
+        </div>` : ""}
+    </div>
+  `).join("");
+}
+
+function updateStatus(id) {
+  if (currentUser.role !== "admin") return;
+  const issue = issues.find(item => item.id === id);
+  if (!issue) return;
+
+  issue.status = $("status-" + id).value;
+  saveData();
+  renderIssues();
+  renderDashboard();
+}
+
+["searchInput", "filterCategory", "filterStatus"].forEach(id => {
+  $(id).addEventListener("input", renderIssues);
+  $(id).addEventListener("change", renderIssues);
+});
+
+if (currentUser && users.some(u => u.email === currentUser.email)) {
+  const user = users.find(u => u.email === currentUser.email);
+  currentUser = { name: user.name, email: user.email, role: user.role };
+  showApp();
+} else {
+  currentUser = null;
+  sessionStorage.removeItem("gc_user");
+  showAuth();
+}
