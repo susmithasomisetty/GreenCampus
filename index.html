@@ -4,93 +4,109 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Green Campus | Sustainability Portal</title>
+  <title>Green Campus - Sustainability Portal</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>🌱 Green Campus</h1>
-    <p>Building a cleaner and smarter campus together</p>
-    <nav>
-      <button onclick="showPage('home')">Home</button>
-      <button onclick="showPage('report')">Report Issue</button>
-      <button onclick="showPage('issues')">View Issues</button>
-      <button onclick="showPage('tips')">Green Tips</button>
-      <button onclick="logout()">Logout</button>
-    </nav>
-  </header>
 
-  <main>
-    <section id="authPage" class="panel">
-      <h2>Welcome to Green Campus</h2>
-      <div class="auth-tabs">
-        <button onclick="showAuth('login')">Login</button>
-        <button onclick="showAuth('register')">Register</button>
+<header>
+  <div class="brand">
+    <h1>🌿 Green Campus</h1>
+    <p>Smart Campus Sustainability Management</p>
+  </div>
+
+  <nav>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('report')">Report Issue</button>
+    <button onclick="showSection('reports')">All Reports</button>
+    <button onclick="showSection('tips')">Green Tips</button>
+  </nav>
+</header>
+
+<main>
+
+  <section id="dashboard" class="section">
+    <div class="hero">
+      <h2>Let's Build a Greener Campus!</h2>
+      <p>Your small action can create a big environmental impact.</p>
+      <button onclick="showSection('report')">Report an Issue</button>
+    </div>
+
+    <h2 class="section-title">Campus Overview</h2>
+
+    <div class="stats">
+      <div class="stat-card">
+        <span>📋</span>
+        <h2 id="totalCount">0</h2>
+        <p>Total Reports</p>
       </div>
 
-      <form id="loginForm">
-        <h3>Login</h3>
-        <input id="loginEmail" type="email" placeholder="Email" required>
-        <input id="loginPassword" type="password" placeholder="Password" required>
-        <button type="submit">Login</button>
-      </form>
-
-      <form id="registerForm" hidden>
-        <h3>Create Student Account</h3>
-        <input id="regName" placeholder="Full name" required>
-        <input id="regEmail" type="email" placeholder="Email" required>
-        <input id="regPassword" type="password" placeholder="Password (min 6 characters)" minlength="6" required>
-        <button type="submit">Register</button>
-      </form>
-      <p id="authMessage"></p>
-    </section>
-
-    <section id="homePage" hidden>
-      <div class="hero">
-        <h2>Make Your Campus Greener 🌍</h2>
-        <p>Report environmental problems, track solutions and contribute to a sustainable campus.</p>
-        <button onclick="showPage('report')">Report an Issue</button>
+      <div class="stat-card">
+        <span>⏳</span>
+        <h2 id="pendingCount">0</h2>
+        <p>Pending</p>
       </div>
 
-      <div class="stats">
-        <div class="stat"><h3 id="totalCount">0</h3><p>Total Issues</p></div>
-        <div class="stat"><h3 id="pendingCount">0</h3><p>Pending</p></div>
-        <div class="stat"><h3 id="progressCount">0</h3><p>In Progress</p></div>
-        <div class="stat"><h3 id="resolvedCount">0</h3><p>Resolved</p></div>
+      <div class="stat-card">
+        <span>🔄</span>
+        <h2 id="progressCount">0</h2>
+        <p>In Progress</p>
       </div>
 
-      <div class="panel">
-        <h2>Our Sustainability Goals</h2>
-        <p>💧 Save water</p>
-        <p>⚡ Reduce electricity wastage</p>
-        <p>♻️ Improve waste management</p>
-        <p>🌳 Protect green spaces</p>
+      <div class="stat-card">
+        <span>✅</span>
+        <h2 id="resolvedCount">0</h2>
+        <p>Resolved</p>
       </div>
-    </section>
+    </div>
 
-    <section id="reportPage" class="panel" hidden>
+    <div class="panel">
+      <h2>Our Mission</h2>
+      <p>To create a sustainable campus by identifying environmental problems,
+      encouraging responsible actions and tracking improvements.</p>
+    </div>
+  </section>
+
+  <section id="report" class="section" hidden>
+    <div class="panel">
       <h2>Report an Environmental Issue</h2>
-      <form id="issueForm">
-        <input id="issueTitle" placeholder="Issue title" required>
+      <p>Help us identify problems around the campus.</p>
+
+      <form id="reportForm">
+        <label>Issue Title</label>
+        <input id="issueTitle" placeholder="Example: Water leakage near library" required>
+
+        <label>Category</label>
         <select id="issueCategory" required>
-          <option value="">Select category</option>
+          <option value="">Choose category</option>
           <option>Water</option>
           <option>Electricity</option>
           <option>Waste Management</option>
           <option>Green Spaces</option>
           <option>Other</option>
         </select>
-        <input id="issueLocation" placeholder="Location (e.g. Block A, Room 101)" required>
-        <textarea id="issueDescription" placeholder="Describe the issue..." required></textarea>
+
+        <label>Campus Location</label>
+        <input id="issueLocation" placeholder="Example: Block A, Library" required>
+
+        <label>Description</label>
+        <textarea id="issueDescription" placeholder="Explain the environmental issue..." required></textarea>
+
         <button type="submit">Submit Report</button>
       </form>
-      <p id="reportMessage"></p>
-    </section>
 
-    <section id="issuesPage" class="panel" hidden>
-      <h2>Reported Issues</h2>
+      <p id="successMessage"></p>
+    </div>
+  </section>
+
+  <section id="reports" class="section" hidden>
+    <div class="panel">
+      <h2>Environmental Reports</h2>
+
       <div class="filters">
-        <select id="filterCategory">
+        <input id="searchInput" placeholder="Search by title or location">
+
+        <select id="categoryFilter">
           <option value="">All Categories</option>
           <option>Water</option>
           <option>Electricity</option>
@@ -98,41 +114,58 @@
           <option>Green Spaces</option>
           <option>Other</option>
         </select>
-        <select id="filterStatus">
+
+        <select id="statusFilter">
           <option value="">All Statuses</option>
           <option>Pending</option>
           <option>In Progress</option>
           <option>Resolved</option>
         </select>
-        <input id="filterLocation" placeholder="Search location">
-        <button onclick="loadIssues()">Search</button>
+
+        <button onclick="displayReports()">Search</button>
       </div>
-      <div id="issuesList"></div>
-    </section>
 
-    <section id="adminPage" class="panel" hidden>
-      <h2>Admin Dashboard</h2>
-      <p>Manage reports and monitor campus sustainability.</p>
-      <div id="adminStats"></div>
-      <div id="categoryStats"></div>
-    </section>
+      <div id="reportList"></div>
+    </div>
+  </section>
 
-    <section id="tipsPage" class="panel" hidden>
-      <h2>Simple Ways to Build a Greener Campus</h2>
-      <div class="tip">💧 Turn off taps properly and report water leaks.</div>
-      <div class="tip">⚡ Switch off lights and fans when rooms are empty.</div>
-      <div class="tip">♻️ Separate wet and dry waste.</div>
-      <div class="tip">🌳 Take care of campus plants and green spaces.</div>
-      <div class="tip">🚲 Prefer walking or cycling for short distances.</div>
-      <div class="tip">🌍 Avoid single-use plastics whenever possible.</div>
-    </section>
-  </main>
+  <section id="tips" class="section" hidden>
+    <div class="panel">
+      <h2>🌍 Sustainability Suggestions</h2>
 
-  <footer>
-    <p>Green Campus | Team T18 | SustainTech Sprint 2K26</p>
-  </footer>
+      <div class="tip">
+        <h3>💧 Water Conservation</h3>
+        <p>Close taps properly and report leaking water pipes.</p>
+      </div>
 
-  <script src="app.js"></script>
+      <div class="tip">
+        <h3>⚡ Energy Conservation</h3>
+        <p>Switch off lights, fans and electrical equipment when not needed.</p>
+      </div>
+
+      <div class="tip">
+        <h3>♻️ Waste Management</h3>
+        <p>Separate recyclable waste and avoid single-use plastics.</p>
+      </div>
+
+      <div class="tip">
+        <h3>🌳 Green Campus</h3>
+        <p>Protect plants and trees and keep campus spaces clean.</p>
+      </div>
+
+      <div class="tip">
+        <h3>🚲 Pollution Reduction</h3>
+        <p>Walk or cycle for short distances whenever possible.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Green Campus | Team T18 | SustainTech Sprint 2K26</p>
+</footer>
+
+<script src="app.js"></script>
 </body>
 </html>
-
