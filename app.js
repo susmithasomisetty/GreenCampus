@@ -1,254 +1,154 @@
 
-let currentUser = null;
+let reports = [];
 
-async function api(url, options = {}) {
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {})
-    }
+try {
+  reports = JSON.parse(localStorage.getItem("greenCampusReports") || "[]");
+  if (!Array.isArray(reports)) reports = [];
+} catch {
+  reports = [];
+}
+
+function saveReports() {
+  localStorage.setItem("greenCampusReports", JSON.stringify(reports));
+}
+
+function showSection(sectionId) {
+  document.querySelectorAll(".section").forEach(section => {
+    section.hidden = true;
   });
 
-  const data = await response.json();
+  document.getElementById(sectionId).hidden = false;
 
-  if (!response.ok) {
-    throw new Error(data.message || "Something went wrong");
-  }
-
-  return data;
+  if (sectionId === "dashboard") updateDashboard();
+  if (sectionId === "reports") displayReports();
 }
 
-function showAuth(type) {
-  document.getElementById("loginForm").hidden = type !== "login";
-  document.getElementById("registerForm").hidden = type !== "register";
-  document.getElementById("authMessage").textContent = "";
-}
+document.getElementById("reportForm").addEventListener("submit", function(event) {
+  event.preventDefault();
 
-function showPage(page) {
-  const pages = {
-    auth: "authPage",
-    home: "homePage",
-    report: "reportPage",
-    issues: "issuesPage",
-    admin: "adminPage",
-    tips: "tipsPage"
+  const report = {
+    id: Date.now(),
+    title: document.getElementById("issueTitle").value.trim(),
+    category: document.getElementById("issueCategory").value,
+    location: document.getElementById("issueLocation").value.trim(),
+    description: document.getElementById("issueDescription").value.trim(),
+    status: "Pending",
+    date: new Date().toLocaleString()
   };
 
-  Object.values(pages).forEach(id => {
-    document.getElementById(id).hidden = true;
+  if (!report.title || !report.category || !report.location || !report.description) {
+    document.getElementById("successMessage").textContent =
+      "Please complete all fields.";
+    return;
+  }
+
+  reports.push(report);
+  saveReports();
+
+  document.getElementById("successMessage").textContent =
+    "✅ Report submitted and saved successfully!";
+
+  this.reset();
+  updateDashboard();
+});
+
+function updateDashboard() {
+  document.getElementById("totalCount").textContent = reports.length;
+
+  document.getElementById("pendingCount").textContent =
+    reports.filter(r => r.status === "Pending").length;
+
+  document.getElementById("progressCount").textContent =
+    reports.filter(r => r.status === "In Progress").length;
+
+  document.getElementById("resolvedCount").textContent =
+    reports.filter(r => r.status === "Resolved").length;
+}
+
+function displayReports() {
+  const list = document.getElementById("reportList");
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  const category = document.getElementById("categoryFilter").value;
+  const status = document.getElementById("statusFilter").value;
+
+  list.innerHTML = "";
+
+  const filteredReports = reports.filter(report => {
+    const matchesSearch =
+      report.title.toLowerCase().includes(search) ||
+      report.location.toLowerCase().includes(search);
+
+    return matchesSearch &&
+      (!category || report.category === category) &&
+      (!status || report.status === status);
   });
 
-  if (pages[page]) {
-    document.getElementById(pages[page]).hidden = false;
+  if (filteredReports.length === 0) {
+    list.textContent = "No reports found.";
+    return;
   }
 
-  if (page === "home") loadStats();
-  if (page === "issues") loadIssues();
-  if (page === "admin") loadAdmin();
-}
+  filteredReports.slice().reverse().forEach(report => {
+    const card = document.createElement("div");
+    card.className = "report-card";
 
-document.getElementById("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
+    const title = document.createElement("h3");
+    title.textContent = report.title;
 
-  try {
-    const data = await api("/api/login", {
-      method: "POST",
-      body: JSON.stringify({
-        email: document.getElementById("loginEmail").value,
-        password: document.getElementById("loginPassword").value
-      })
+    const categoryText = document.createElement("p");
+    categoryText.textContent = "Category: " + report.category;
+
+    const locationText = document.createElement("p");
+    locationText.textContent = "Location: " + report.location;
+
+    const description = document.createElement("p");
+    description.textContent = report.description;
+
+    const date = document.createElement("small");
+    date.textContent = "Reported on: " + report.date;
+
+    const statusText = document.createElement("p");
+    statusText.className = "status";
+    statusText.textContent = "Status: " + report.status;
+
+    const statusSelect = document.createElement("select");
+
+    ["Pending", "In Progress", "Resolved"].forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      option.selected = value === report.status;
+      statusSelect.appendChild(option);
     });
 
-    currentUser = data.user;
-    enterApp();
-  } catch (error) {
-    document.getElementById("authMessage").textContent = error.message;
-  }
-});
+    statusSelect.addEventListener("change", () => {
+      const index = reports.findIndex(r => r.id === report.id);
 
-document.getElementById("registerForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  try {
-    await api("/api/register", {
-      method: "POST",
-      body: JSON.stringify({
-        name: document.getElementById("regName").value,
-        email: document.getElementById("regEmail").value,
-        password: document.getElementById("regPassword").value
-      })
-    });
-
-    document.getElementById("authMessage").textContent =
-      "Registration successful! Please log in.";
-    showAuth("login");
-  } catch (error) {
-    document.getElementById("authMessage").textContent = error.message;
-  }
-});
-
-function enterApp() {
-  showPage("home");
-  document.getElementById("adminPage").hidden = currentUser.role !== "admin";
-}
-
-async function logout() {
-  try {
-    await api("/api/logout", { method: "POST" });
-    currentUser = null;
-    showPage("auth");
-    showAuth("login");
-  } catch (error) {
-    alert(error.message);
-  }
-}
-
-document.getElementById("issueForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  try {
-    await api("/api/issues", {
-      method: "POST",
-      body: JSON.stringify({
-        title: document.getElementById("issueTitle").value,
-        category: document.getElementById("issueCategory").value,
-        location: document.getElementById("issueLocation").value,
-        description: document.getElementById("issueDescription").value
-      })
-    });
-
-    document.getElementById("reportMessage").textContent =
-      "Your issue has been reported successfully!";
-    e.target.reset();
-    loadStats();
-  } catch (error) {
-    document.getElementById("reportMessage").textContent = error.message;
-  }
-});
-
-async function loadStats() {
-  try {
-    const issues = await api("/api/issues");
-
-    document.getElementById("totalCount").textContent = issues.length;
-    document.getElementById("pendingCount").textContent =
-      issues.filter(x => x.status === "Pending").length;
-    document.getElementById("progressCount").textContent =
-      issues.filter(x => x.status === "In Progress").length;
-    document.getElementById("resolvedCount").textContent =
-      issues.filter(x => x.status === "Resolved").length;
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-async function loadIssues() {
-  const category = document.getElementById("filterCategory").value;
-  const status = document.getElementById("filterStatus").value;
-  const location = document.getElementById("filterLocation").value;
-
-  const params = new URLSearchParams();
-  if (category) params.set("category", category);
-  if (status) params.set("status", status);
-  if (location) params.set("location", location);
-
-  try {
-    const issues = await api("/api/issues?" + params.toString());
-    const list = document.getElementById("issuesList");
-    list.innerHTML = "";
-
-    if (!issues.length) {
-      list.textContent = "No issues found.";
-      return;
-    }
-
-    issues.forEach(issue => {
-      const card = document.createElement("div");
-      card.className = "issue-card";
-
-      const title = document.createElement("h3");
-      title.textContent = issue.title;
-
-      const details = document.createElement("p");
-      details.textContent =
-        `${issue.category} | ${issue.location}`;
-
-      const description = document.createElement("p");
-      description.textContent = issue.description;
-
-      const statusText = document.createElement("span");
-      statusText.className = "status";
-      statusText.textContent = issue.status;
-
-      card.append(title, details, description, statusText);
-
-      if (currentUser && currentUser.role === "admin") {
-        const select = document.createElement("select");
-
-        ["Pending", "In Progress", "Resolved"].forEach(status => {
-          const option = document.createElement("option");
-          option.value = status;
-          option.textContent = status;
-          option.selected = issue.status === status;
-          select.appendChild(option);
-        });
-
-        select.addEventListener("change", async () => {
-          try {
-            await api(`/api/issues/${issue.id}/status`, {
-              method: "PATCH",
-              body: JSON.stringify({ status: select.value })
-            });
-            loadIssues();
-            loadStats();
-          } catch (error) {
-            alert(error.message);
-          }
-        });
-
-        card.appendChild(select);
+      if (index !== -1) {
+        reports[index].status = statusSelect.value;
+        saveReports();
+        updateDashboard();
+        displayReports();
       }
-
-      list.appendChild(card);
     });
-  } catch (error) {
-    document.getElementById("issuesList").textContent = error.message;
-  }
+
+    card.append(
+      title,
+      categoryText,
+      locationText,
+      description,
+      date,
+      statusText,
+      statusSelect
+    );
+
+    list.appendChild(card);
+  });
 }
 
-async function loadAdmin() {
-  if (!currentUser || currentUser.role !== "admin") return;
+document.getElementById("searchInput").addEventListener("input", displayReports);
+document.getElementById("categoryFilter").addEventListener("change", displayReports);
+document.getElementById("statusFilter").addEventListener("change", displayReports);
 
-  try {
-    const data = await api("/api/analytics");
-
-    document.getElementById("adminStats").textContent =
-      `Total: ${data.total} | Pending: ${data.pending} | Resolved: ${data.resolved}`;
-
-    const categoryStats = document.getElementById("categoryStats");
-    categoryStats.innerHTML = "<h3>Category-wise Reports</h3>";
-
-    Object.entries(data.categories).forEach(([name, count]) => {
-      const p = document.createElement("p");
-      p.textContent = `${name}: ${count}`;
-      categoryStats.appendChild(p);
-    });
-  } catch (error) {
-    document.getElementById("adminStats").textContent = error.message;
-  }
-}
-
-async function checkSession() {
-  try {
-    const data = await api("/api/me");
-    currentUser = data.user;
-    enterApp();
-  } catch {
-    showPage("auth");
-    showAuth("login");
-  }
-}
-
-checkSession();
-
+updateDashboard();
+showSection("dashboard");
